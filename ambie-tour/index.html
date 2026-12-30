@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Ambie apartment tour</title>
-<meta name="claude:search" content="Walkable 3D tour of two one-bedroom apartments, types A2 and A3, built to scale in centimetres. Walk through the rooms, take a guided tour, or switch to Arrange to drag, turn, resize, recolour, add and remove furniture, with live gaps to walls. A light dollhouse-style interior model, also known as a virtual tour, room planner or 3D floorplan.">
+<meta name="claude:search" content="Walkable 3D tour of two one-bedroom apartments, types A2 and A3, built to scale in centimetres. Walk through the rooms, take a guided tour, or switch to Arrange to drag, turn, resize, recolour, add and remove furniture, with live gaps to walls. Measure shows room and furniture sizes and a tape between any two points. A light dollhouse-style interior model, also known as a virtual tour, room planner or 3D floorplan.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -32,6 +32,13 @@ canvas#c{display:block;width:100%;height:100%;touch-action:none;outline-offset:-
 #map{position:absolute;right:12px;top:12px;width:150px;height:240px;padding:8px;cursor:pointer}
 #tip{position:absolute;left:12px;top:12px;padding:8px 12px;font-size:14px;max-width:min(340px,calc(100% - 190px))}
 .gap{position:absolute;transform:translate(-50%,-50%);background:#29262b;color:#fff;border-radius:6px;padding:1px 6px;font-size:13px;font-weight:600;pointer-events:none;white-space:nowrap}
+#mbtn{background:var(--fill)}
+#ml,#mt{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:hidden}
+#ml line{stroke-width:2.5;stroke:#4c444e}#ml .halo{stroke:#fff;stroke-width:5.5;opacity:.75}#ml .tape{stroke:#c2542d}#ml circle{fill:#c2542d;stroke:#fff;stroke-width:2}
+#mt div{position:absolute;left:0;top:0;white-space:nowrap;border-radius:6px;padding:1px 7px;font-size:13px;font-weight:600;background:#4c444e;color:#fff}
+#mt .f{background:#fff;color:#29262b;box-shadow:0 1px 4px #0004}#mt .t{background:#b84a24;font-size:15px}
+#mbar{position:absolute;left:12px;top:12px;padding:8px;width:330px;max-width:calc(100% - 190px)}#mbar p{margin:2px 4px 8px;font-size:14px}
+.mrow{display:flex;flex-wrap:wrap;gap:6px}.mrow button{flex:1 1 auto;min-width:max-content;background:var(--fill);min-height:40px;padding:0 10px}
 #panel{width:300px;flex:none;overflow-y:auto;padding:12px 16px 20px;border-left:1px solid var(--line)}
 #panel h2{font-size:15px;font-weight:600;margin:16px 0 6px}#panel>h2:first-child,#sname{margin-top:0}
 #panel p{margin:4px 0;color:var(--dim);font-size:14px}
@@ -46,14 +53,14 @@ input[type=color]{padding:4px}
 #warn{color:var(--warn)!important;font-weight:500}
 #save{font-size:13px;color:var(--dim)}
 @media(max-width:760px){h1{display:none}claude-header,.top{gap:6px;padding:6px 8px}.seg button{padding:0 10px}
-#main{flex-direction:column}#panel{width:auto;height:44%;border-left:0;border-top:1px solid var(--line)}#map{width:92px;height:146px;padding:5px}#tip{max-width:calc(100% - 128px)}}
+#main{flex-direction:column}#panel{width:auto;height:44%;border-left:0;border-top:1px solid var(--line)}#map{width:92px;height:146px;padding:5px}#tip,#mbar{max-width:calc(100% - 128px)}.mrow{gap:4px}.mrow button{padding:0 5px;font-size:14px}}
 </style></head><body>
 <claude-header><h1>Ambie tour</h1>
 <div class="seg" role="group" aria-label="Unit"><button id="uA2">A2</button><button id="uA3">A3</button></div>
-<div class="seg" role="group" aria-label="View"><button id="vwalk">Walk</button><button id="varr">Arrange</button></div></claude-header>
+<div class="seg" role="group" aria-label="View"><button id="vwalk">Walk</button><button id="varr">Arrange</button></div><button id="mbtn" aria-pressed="false">Measure</button></claude-header>
 <div id="main"><div id="stage"><div id="load">Building the apartment…</div>
 <canvas id="c" tabindex="0" aria-label="3D view of the apartment. Arrow keys walk or nudge furniture."></canvas>
-<div id="gaps"></div><div id="tip" class="card"></div>
+<svg id="ml" aria-hidden="true"></svg><div id="gaps"></div><div id="mt"></div><div id="mbar" class="card" hidden><p id="mhint" role="status"></p><div class="mrow"><button id="mroom" aria-pressed="true">Rooms</button><button id="mfurn" aria-pressed="true">Furniture</button><button id="mundo">Undo</button><button id="mclear">Clear</button></div></div><div id="tip" class="card"></div>
 <canvas id="map" class="card" role="img" aria-label="Floorplan showing where you are. Click a spot to walk there."></canvas>
 <div id="rooms"><div class="card"></div></div></div>
 <aside id="panel" hidden>
@@ -118,6 +125,9 @@ A3:{outer:[[267,13],[629,13],[629,868],[11,835],[11,111],[267,111]],
  tile:[433,192,603,436],tile2:[336,332,432,509],rods:[[397,414,431,508],[446,450,601,507]],
  rooms:[["Entry",355,75,330,400],["Flex room",452,142,585,78,-.34],["Kitchen",270,300,60,210,-.32],["Living room",225,600,130,830],["Bedroom",372,585,520,790],["Bathroom",462,262,585,320,-.42],["Balcony",330,930,330,1500]]}
 };
+/* Dimension lines printed on the floorplans: [x1,z1,x2,z2,cm]. */
+const DIMS={A2:[[303,72,417,72,114],[392,43,392,209,165],[430,72,612,72,183],[587,43,587,190,147],[421,287,600,287,178],[392,270,392,514,244],[303,539,539,539,236],[392,514,392,807,292],[303,761,600,761,297],[28,720,290,720,262],[102,552,102,793,241],[36,437,189,437,152],[155,223,155,467,244],[207,348,290,348,84],[48,971,579,971,531],[251,831,251,1009,178]],
+A3:[[288,52,421,52,132],[307,27,307,314,287],[433,52,609,52,175],[589,27,589,174,147],[31,213,284,213,254],[110,131,110,401,272],[31,366,219,366,188],[219,366,324,366,104],[433,219,603,219,170],[479,192,479,436,244],[336,476,432,476,97],[307,332,307,509,178],[251,401,251,558,157],[135,558,135,810,251],[31,765,324,765,292],[336,765,602,765,267],[359,522,359,825,305],[52,987,582,987,531],[254,847,254,1025,178]]};
 /* Pieces you can add: type:[label,w,d,h,colour] */
 const KIT={bed:["Bed",152,203,60,"#5d6064"],nightstand:["Nightstand",45,40,50,"#8a6242"],sofa:["Sofa",241,98,85,"#4c444e"],coffee:["Coffee table",100,55,42,"#2b2b2c"],tv:["TV stand",180,42,50,"#8a6242"],rug:["Rug",160,230,1,"#d9d3c9"],dining:["Dining table",120,75,75,"#a97c50"],chair:["Chair",50,50,80,"#2b2b2c"],stool:["Counter stool",45,45,90,"#7b4a2d"],desk:["Desk",120,80,74,"#a97c50"],vanity:["Make-up table",80,108,75,"#e9e4dc"],drawers:["Drawers",80,45,80,"#ece9e3"],shelf:["Shelving",60,30,200,"#a97c50"],board:["Wall shelf",120,25,3,"#a97c50"],wardrobe:["Wardrobe",100,60,200,"#ece9e3"],plant:["Plant",40,40,130,"#4f7048"],lamp:["Floor lamp",35,35,150,"#2b2b2c"],box:["Box",50,50,50,"#b9b2a8"]};
 
@@ -316,6 +326,7 @@ function go(x,z,face){const s=near(me.x,me.z),t=near(x,z);if(s<0||t<0)return;con
  me.path=o;me.face=face||null;if(!o.length&&face)me.turn=face;redraw()}
 const redraw=()=>{dirty=true};
 const aim=(x,z)=>Math.atan2(-(x-me.x),-(z-me.z));
+const touch=matchMedia("(pointer:coarse)").matches;
 const still=matchMedia("(prefers-reduced-motion:reduce)");
 function room(n,jump){const r=U.rooms.find(q=>q[0]==n)||U.rooms[0];if(jump||still.matches){const c=near(r[1],r[2]);if(c<0)return;[me.x,me.z]=pt(c);me.path=[];me.yaw=aim(r[3],r[4]);me.pitch=r[5]||-.1;redraw()}else go(r[1],r[2],[r[3],r[4],r[5]||-.1])}
 
@@ -345,10 +356,50 @@ function gaps(){const L=$("gaps");const i=view=="arr"&&sel&&get(sel);hl.visible=
 function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;step(dt);if(!dirty)return;dirty=false;
  if(view=="walk"){cam.position.set(me.x,160,me.z);cam.rotation.set(me.pitch,me.yaw,0,"YXZ")}
  else{const s=Math.sin(orb.ph)*orb.d;cam.position.set(orb.x+Math.sin(orb.th)*s,Math.cos(orb.ph)*orb.d,orb.z+Math.cos(orb.th)*s);cam.lookAt(orb.x,0,orb.z)}
- cam.updateMatrixWorld();gaps();gl.render(scene,cam);if(view=="walk")map()}
+ cam.updateMatrixWorld();cam.matrixWorldInverse.copy(cam.matrixWorld).invert();gaps();mdraw();gl.render(scene,cam);if(view=="walk")map()}
 function shadows(){gl.shadowMap.needsUpdate=true;redraw()}
 function size(){const s=$("stage"),w=s.clientWidth,h=s.clientHeight;if(!w||!h)return;cam.near=view=="walk"?4:40;gl.setPixelRatio(Math.min(devicePixelRatio||1,2));gl.setSize(w,h,false);cam.aspect=w/h;cam.fov=view=="walk"?(w<h?80:70):42;cam.updateProjectionMatrix();redraw()}
 const sizer=new ResizeObserver(size);sizer.observe($("stage"));
+
+/* ---------- measuring ---------- */
+const M={on:false,rooms:true,furn:true,a:null,hover:null,A2:[],A3:[]};
+const seen2=(x,z)=>{const n=Math.ceil(Math.hypot(x-me.x,z-me.z)/5);for(let i=1;i<n;i++){const X=me.x+(x-me.x)*i/n,Z=me.z+(z-me.z)*i/n;if(U.walls.some(w=>X>w[0]+1&&X<w[2]-1&&Z>w[1]+1&&Z<w[3]-1))return false}return true};
+function mpoint(e){ // the spot under the pointer, pulled onto nearby edges
+ const h=cast(e,view=="walk"?[shell,high,furn]:[shell,furn]);if(!h)return null;const p=[h.point.x,view=="walk"?Math.max(0,h.point.y):0,h.point.z],R=view=="walk"?5:9;
+ const e2=solids.concat(items().filter(i=>i.type!="rug").map(bb));let bx=R,bz=R,sx=p[0],sz=p[2];
+ for(const w of e2)if(p[0]>w[0]-R&&p[0]<w[2]+R&&p[2]>w[1]-R&&p[2]<w[3]+R){for(const v of[w[0],w[2]])if(Math.abs(v-p[0])<bx){bx=Math.abs(v-p[0]);sx=v}for(const v of[w[1],w[3]])if(Math.abs(v-p[2])<bz){bz=Math.abs(v-p[2]);sz=v}}
+ return[sx,p[1]<4?0:p[1],sz]}
+const mdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function straight(a,b){const L=mdist(a,b);return b.map((v,i)=>Math.abs(v-a[i])<Math.max(3,L*.06)?a[i]:v)}
+function hint(){$("mhint").textContent=M.a?`${touch?"Tap":"Click"} the second point.`:`${touch?"Tap":"Click"} two points to measure between them. Furniture shows width x depth x height in cm.`;$("mundo").disabled=$("mclear").disabled=!M.a&&!M[unit].length}
+function mtap(e){const p=mpoint(e);if(!p){$("mhint").textContent="Nothing to measure there. Pick a floor, wall or piece of furniture.";return}if(M.a){const q=straight(M.a,p);if(mdist(M.a,q)>=1)M[unit].push([M.a,q]);M.a=M.hover=null}else{M.a=p;M.hover=null}hint();redraw()}
+function measure(on){M.on=on;M.a=M.hover=null;$("mbtn").setAttribute("aria-pressed",on);$("mbar").hidden=!on;$("tip").hidden=true;$("panel").hidden=view!="arr"||on;if(on){sel=null;stopTour()}else panel();cv.style.cursor=on?"crosshair":"";hint();redraw()}
+function mdraw(){const S=$("ml"),L=$("mt");if(!M.on){if(S.firstChild){S.replaceChildren();L.replaceChildren()}return}
+ const w=cv.clientWidth,h=cv.clientHeight,walk=view=="walk",svg=[],tags=[],v=new T.Vector3();
+ const eye=p=>v.set(p[0],p[1],p[2]).applyMatrix4(cam.matrixWorldInverse).toArray();
+ const scr=q=>{v.fromArray(q).applyMatrix4(cam.projectionMatrix);return[(v.x+1)/2*w,(1-v.y)/2*h]};
+ const inview=p=>{const q=eye(p);if(q[2]>-8)return null;const s=scr(q);return s[0]>18&&s[0]<w-18&&s[1]>10&&s[1]<h-10?s:null};
+ const seg=(a,b,c)=>{let p=eye(a),q=eye(b);if(p[2]>-6&&q[2]>-6)return;const cut=(i,o)=>{const t=(-6-o[2])/(i[2]-o[2]);return[o[0]+(i[0]-o[0])*t,o[1]+(i[1]-o[1])*t,-6]};if(p[2]>-6)p=cut(q,p);else if(q[2]>-6)q=cut(p,q);
+  const[x1,y1]=scr(p),[x2,y2]=scr(q);for(const k of["halo",c])svg.push(["line",{x1,y1,x2,y2,class:k}])};
+ const tag=(ps,t,c)=>{const s=ps.map(inview).filter(Boolean);if(s.length)tags.push([s,t,c]);return s.length>0};
+ const mix=(a,b,t)=>a.map((q,i)=>q+(b[i]-q)*t),dot=p=>{const s=inview(p);if(s)svg.push(["circle",{cx:s[0],cy:s[1],r:5.5}])};
+ const tapes=M[unit].slice();if(M.a&&M.hover)tapes.push([M.a,straight(M.a,M.hover)]);
+ for(const[a,b]of tapes){seg(a,b,"tape");dot(a);dot(b);tag([.5,.35,.65,.2,.8].map(t=>mix(a,b,t)),Math.round(mdist(a,b))+" cm","t")}
+ if(M.a)dot(M.a);
+ if(M.rooms)for(const[x1,z1,x2,z2,n]of DIMS[unit]){const a=[x1,1,z1],b=[x2,1,z2],ps=[.5,.35,.65,.2,.8].map(t=>mix(a,b,t)).filter(p=>!walk||Math.hypot(p[0]-me.x,p[2]-me.z)<650&&seen2(p[0],p[2]));if(ps.length&&tag(ps,n+" cm","r"))seg(a,b,"room")}
+ if(M.furn){const q=items().filter(i=>i.type!="rug").map(i=>[Math.hypot(i.x-me.x,i.z-me.z),i]).sort((a,b)=>a[0]-b[0]);for(const[d,i]of q)if(!walk||d<480&&seen2(i.x,i.z))tag([[i.x,i.y+i.h*(walk?.8:1),i.z],[i.x,i.y+i.h*.4,i.z]],`${i.name} ${Math.round(i.w)} x ${Math.round(i.d)} x ${Math.round(i.h)}`,"f")}
+ S.replaceChildren(...svg.map(([n,o])=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);for(const k in o)e.setAttribute(k,o[k]);return e}));
+ /* keep labels readable: the more important ones win the space */
+ const put=[],bar=$("mbar"),els=[];if(!bar.hidden)put.push([bar.offsetLeft,bar.offsetTop,bar.offsetLeft+bar.offsetWidth,bar.offsetTop+bar.offsetHeight]);if(!mc.hidden)put.push([mc.offsetLeft,mc.offsetTop,mc.offsetLeft+mc.offsetWidth,mc.offsetTop+mc.offsetHeight]);if(walk)put.push([0,h-76,w,h]);
+ for(const[ps,t,c]of tags){const W=t.length*(c=="t"?9:7.4)+16,H=c=="t"?26:22;let hitB=null;
+  const tries=c=="f"?[0,25,-25,50,-50,75].flatMap(o=>ps.map(s=>[s[0],s[1]+o])):ps;
+  for(const s of tries){const x=Math.max(4,Math.min(w-W-4,s[0]-W/2)),y=Math.max(4,Math.min(h-H-4,s[1]-H/2)),b=[x,y,x+W,y+H];if(!put.some(o=>b[0]<o[2]+2&&b[2]>o[0]-2&&b[1]<o[3]+2&&b[3]>o[1]-2)){hitB=b;break}if(c=="t"&&!hitB)hitB=b}
+  if(!hitB)continue;put.push(hitB);const e=document.createElement("div");e.className=c;e.textContent=t;e.style.transform=`translate(${hitB[0]}px,${hitB[1]}px)`;els.push(e)}
+ L.replaceChildren(...els)}
+$("mbtn").onclick=()=>measure(!M.on);
+for(const[b,k]of[["mroom","rooms"],["mfurn","furn"]])$(b).onclick=()=>{M[k]=!M[k];$(b).setAttribute("aria-pressed",M[k]);redraw()};
+$("mundo").onclick=()=>{if(M.a)M.a=M.hover=null;else M[unit].pop();hint();redraw()};
+$("mclear").onclick=()=>{M[unit]=[];M.a=M.hover=null;hint();redraw()};
 
 /* ---------- little plan ---------- */
 const mc=$("map");
@@ -378,19 +429,19 @@ const owner=o=>{while(o&&!o.userData.id)o=o.parent;return o?.userData.id};
 const ptr=new Map();let drag=null,moved=0,pinch=0;
 cv.addEventListener("contextmenu",e=>e.preventDefault());
 cv.addEventListener("pointerdown",e=>{cv.focus({preventScroll:true});try{cv.setPointerCapture(e.pointerId)}catch(x){}ptr.set(e.pointerId,[e.clientX,e.clientY]);moved=0;$("tip").hidden=true;if(ptr.size>1){drag=null;pinch=0;return}
- if(view=="arr"&&e.button==0){const h=cast(e,[furn]),id=h&&owner(h.object);if(id){const i=get(id),p=cast(e);sel=id;panel();redraw();if(p){drag={id,dx:i.x-p.x,dz:i.z-p.z,was:JSON.stringify(items())}}}}});
-cv.addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);if(moved<5)return;
+ if(view=="arr"&&!M.on&&e.button==0){const h=cast(e,[furn]),id=h&&owner(h.object);if(id){const i=get(id),p=cast(e);sel=id;panel();redraw();if(p){drag={id,dx:i.x-p.x,dz:i.z-p.z,was:JSON.stringify(items())}}}}});
+cv.addEventListener("pointermove",e=>{const p=ptr.get(e.pointerId);if(!p){if(M.on&&M.a&&e.pointerType=="mouse"){M.hover=mpoint(e);redraw()}return}const dx=e.clientX-p[0],dy=e.clientY-p[1];ptr.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);if(moved<5)return;
  if(ptr.size>1){const q=[...ptr.values()],d=Math.hypot(q[0][0]-q[1][0],q[0][1]-q[1][1]);if(pinch&&view=="arr"){zoom(pinch/d);pan(dx/2,dy/2)}pinch=d;return}
  if(view=="walk"){const k=.0042;me.yaw+=dx*k;me.pitch=Math.max(-1.2,Math.min(1.1,me.pitch+dy*k));me.turn=null;stopTour();redraw();return}
  if(drag){const i=get(drag.id),q=cast(e);if(!i||!q)return;i.x=num(Math.round(q.x+drag.dx),0,650,i.x);i.z=num(Math.round(q.z+drag.dz),0,1050,i.z);snap(i);place(i);redraw()}
  else if(e.buttons&2||e.shiftKey)pan(dx,dy);else{orb.th-=dx*.006;orb.ph=Math.max(.02,Math.min(1.35,orb.ph-dy*.006));redraw()}});
 const up=e=>{if(!ptr.delete(e.pointerId))return;if(drag&&!ptr.size){const d=drag;drag=null;if(moved>=5&&d.was!=JSON.stringify(items())){undo[unit].push(d.was);commit()}return}
- if(e.type=="pointerup"&&moved<5&&!ptr.size&&e.button==0){if(view=="walk"){const h=cast(e,[shell,furn]);if(h){stopTour();go(h.point.x,h.point.z)}}else if(sel){sel=null;panel();redraw()}}};
+ if(e.type=="pointerup"&&moved<5&&!ptr.size&&e.button==0){if(M.on)mtap(e);else if(view=="walk"){const h=cast(e,[shell,furn]);if(h){stopTour();go(h.point.x,h.point.z)}}else if(sel){sel=null;panel();redraw()}}};
 cv.addEventListener("pointerup",up);cv.addEventListener("pointercancel",up);
 const zoom=k=>{orb.d=Math.max(250,Math.min(2600,orb.d*k));redraw()},pan=(dx,dy)=>{const k=orb.d/900,c=Math.cos(orb.th),s=Math.sin(orb.th);orb.x=num(orb.x-(dx*c+dy*s)*k,0,650,320);orb.z=num(orb.z-(-dx*s+dy*c)*k,0,1050,480);redraw()};
 cv.addEventListener("wheel",e=>{e.preventDefault();if(view=="arr")zoom(Math.exp(Math.max(-60,Math.min(60,e.deltaY))*.003));else{const v=-Math.sign(e.deltaY)*18,x=me.x-Math.sin(me.yaw)*v,z=me.z-Math.cos(me.yaw)*v;if(free(x,z)){me.x=x;me.z=z;me.path=[];stopTour();redraw()}}},{passive:false});
 cv.addEventListener("keydown",e=>{const k=e.key.toLowerCase();if((e.ctrlKey||e.metaKey)&&k=="z"){e.preventDefault();back();return}if(e.ctrlKey||e.metaKey||e.altKey)return;if(k.startsWith("arrow"))e.preventDefault();
- if(view=="walk"){keys[k]=true;return}const n=e.shiftKey?10:1,m={arrowleft:[-n,0],arrowright:[n,0],arrowup:[0,-n],arrowdown:[0,n]}[k];if(m)change(i=>{i.x+=m[0];i.z+=m[1]},false);if(k=="r")spin();if(k=="delete"||k=="backspace")drop()});
+ if(k=="escape"&&M.on){M.a?(M.a=M.hover=null,hint(),redraw()):measure(false);return}if(view=="walk"){keys[k]=true;return}if(M.on)return;const n=e.shiftKey?10:1,m={arrowleft:[-n,0],arrowright:[n,0],arrowup:[0,-n],arrowdown:[0,n]}[k];if(m)change(i=>{i.x+=m[0];i.z+=m[1]},false);if(k=="r")spin();if(k=="delete"||k=="backspace")drop()});
 addEventListener("keyup",e=>{delete keys[e.key.toLowerCase()]});cv.addEventListener("blur",()=>{for(const k in keys)delete keys[k]});
 const spin=()=>change(i=>{i.r=((i.r+270)%360+360)%360-180},false);
 function drop(){if(!get(sel))return;mark();lay[unit]=items().filter(i=>i.id!=sel);sel=null;furnish();commit()}
@@ -407,16 +458,15 @@ function panel(){if(view!="arr")return;$("list").replaceChildren(...items().map(
 /* ---------- switching ---------- */
 function chips(){const r=$("rooms").firstElementChild,b=(t,f,on)=>{const e=document.createElement("button");e.textContent=t;e.onclick=f;if(on!=null)e.setAttribute("aria-pressed",on);return e};
  r.replaceChildren(b(touring?"Stop tour":"Guided tour",()=>{if(touring){me.path=[];stopTour()}else{touring={i:0,wait:.8};room(U.rooms[0][0],true);chips()}},!!touring),...U.rooms.map(q=>b(q[0],()=>{stopTour();room(q[0])})))}
-const touch=matchMedia("(pointer:coarse)").matches;
 function show(v){view=v;const a=v=="arr";$("panel").hidden=!a;$("rooms").hidden=a;mc.hidden=a;$("vwalk").setAttribute("aria-pressed",!a);$("varr").setAttribute("aria-pressed",a);
  high.visible=!a;shell.userData.walls.scale.y=a?.42:1;city.visible=!a;scene.background=col(a?"#e6e1d9":"#dfe5ea");sun.castShadow=!a;hemi(a);stopTour();me.path=[];
  $("tip").hidden=false;$("tip").textContent=a?(touch?"Drag a piece to move it. Drag the floor to turn the view, pinch to zoom.":"Drag a piece to move it. Drag empty space to turn the view, scroll to zoom."):(touch?"Drag to look around. Tap the floor to walk there.":"Drag to look around. Click the floor to walk there, or use W A S D.");
- if(!a&&!free(me.x,me.z)){const c=near(me.x,me.z);if(c>=0)[me.x,me.z]=pt(c)}panel();size();shadows()}
+ if(!a&&!free(me.x,me.z)){const c=near(me.x,me.z);if(c>=0)[me.x,me.z]=pt(c)}panel();if(M.on)measure(true);size();shadows()}
 function hemi(a){sky.intensity=a?.66:.86;side.intensity=a?.3:.16;sun.intensity=a?.4:.8}
 function enter(u,start=true){unit=u;sel=null;for(const q of["A2","A3"])$("u"+q).setAttribute("aria-pressed",q==u);build();show(view);chips();if(start)room("Living room",true)}
 $("uA2").onclick=()=>enter("A2");$("uA3").onclick=()=>enter("A3");$("vwalk").onclick=()=>show("walk");$("varr").onclick=()=>show("arr");
 const start=d=>{d=d||{};if(UNITS[d.unit])unit=d.unit;else unit="A2";enter(unit);if(d.view=="arr")show("arr");if(Number.isFinite(d.x)){me.x=d.x;me.z=d.z;me.yaw=d.yaw}$("load").remove();connect();requestAnimationFrame(frame)};
-window.__tour={me,orb,go,room,enter,show,lay,clash,get unit(){return unit},busy:()=>me.path.length||me.turn,sel:i=>{sel=i;panel();redraw()},redraw,free,U:()=>U};
+window.__tour={me,orb,go,room,enter,show,lay,clash,get unit(){return unit},M,busy:()=>me.path.length||me.turn,sel:i=>{sel=i;panel();redraw()},redraw,free,U:()=>U};
 const h=window.claude?.hot;try{h?.snapshot?.(()=>({unit,view,x:me.x,z:me.z,yaw:me.yaw}))}catch(e){}
 if(h?.ready)h.ready(start);else start(h?.data);
 }
