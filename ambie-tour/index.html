@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Apartment tour</title>
-<meta name="claude:search" content="Walkable 3D tour of four one-bedroom apartments, types A2, A3, Mera C2 and Mera C5, to scale in centimetres. Walk the rooms, take a guided tour, or switch to Arrange to drag, turn, resize, recolour, add and remove furniture. Measure shows room and furniture sizes and a tape between two points. Switches swap a king for a queen bed, fold the make-up table and give a wide 0.5x view. A light dollhouse-style interior model, also known as a virtual tour, room planner or 3D floorplan.">
+<meta name="claude:search" content="Walkable 3D tour of five one-bedroom apartments, Ambie A2 and A3, Mera C2 and C5, and Parker, to scale in centimetres. Walk the rooms, take a guided tour, or switch to Arrange to drag, turn, resize, recolour, add and remove furniture. Measure shows room and furniture sizes and a tape between two points. Switches swap a king for a queen bed, fold the make-up table and give a wide 0.5x view. A light dollhouse-style interior model, also known as a virtual tour, room planner or 3D floorplan.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
@@ -53,13 +53,15 @@ canvas#c{display:block;width:100%;height:100%;touch-action:none;outline-offset:-
 label{font-size:13px;color:var(--dim)}
 input,select{display:block;width:100%;min-height:44px;margin-top:2px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 10px;font-size:16px;color:var(--ink)}
 input[type=color]{padding:4px}
+#usel{display:none;width:auto;min-height:40px;margin:0;font-weight:600}
 #warn{color:var(--warn)!important;font-weight:500}
 #save{font-size:13px;color:var(--dim)}
-@media(max-width:760px){h1{display:none}claude-header,.top{gap:6px;padding:6px 8px}.mera{display:none}.seg button{padding:0 8px;font-size:14px}#mbtn{padding:0 8px;font-size:14px}
+@media(max-width:760px){h1{display:none}claude-header,.top{gap:6px;padding:6px 8px}#ubtn{display:none}#usel{display:block}.seg button{padding:0 8px;font-size:14px}#mbtn{padding:0 8px;font-size:14px}
 #main{flex-direction:column}#panel{width:auto;height:44%;border-left:0;border-top:1px solid var(--line)}#map{width:92px;height:146px;padding:5px}#tip,#mbar{max-width:calc(100% - 128px)}#opts{top:166px;gap:6px}.arr #tip{max-width:calc(100% - 206px)}.arr.meas #opts{display:none}#opts button{padding:0 8px;font-size:14px}.mrow{gap:4px}.mrow button{padding:0 5px;font-size:14px}}
 </style></head><body>
 <claude-header><h1>Apartment tour</h1>
-<div class="seg" role="group" aria-label="Unit"><button id="uA2">A2</button><button id="uA3">A3</button><button id="uC2" aria-label="Mera C2"><span class="mera">Mera </span>C2</button><button id="uC5" aria-label="Mera C5"><span class="mera">Mera </span>C5</button></div>
+<div class="seg" id="ubtn" role="group" aria-label="Home"><button id="uA2">A2</button><button id="uA3">A3</button><button id="uC2">Mera C2</button><button id="uC5">Mera C5</button><button id="uB4">Parker</button></div>
+<select id="usel" aria-label="Home"><option value="A2">Ambie A2</option><option value="A3">Ambie A3</option><option value="C2">Mera C2</option><option value="C5">Mera C5</option><option value="B4">Parker</option></select>
 <div class="seg" role="group" aria-label="View"><button id="vwalk">Walk</button><button id="varr">Arrange</button></div><button id="mbtn" aria-pressed="false">Measure</button></claude-header>
 <div id="main"><div id="stage"><div id="load">Building the apartment…</div>
 <canvas id="c" tabindex="0" aria-label="3D view of the apartment. Arrow keys walk or nudge furniture."></canvas>
@@ -104,6 +106,14 @@ const DEFAULTS={
     {"id":"desk-4","type":"desk","name":"Desk","x":71,"z":507,"w":120,"d":80,"h":74,"y":0,"r":90,"c":"#a97c50"},
     {"id":"chair-5","type":"chair","name":"Desk chair","x":111,"z":508,"w":50,"d":50,"h":80,"y":0,"r":-90,"c":"#2b2b2c"}
   ],
+  B4:[
+    {"id":"bed-0","type":"bed","name":"King bed","x":134.6,"z":836.6,"w":193,"d":203,"h":60,"y":0,"r":90,"c":"#5d6064"},
+    {"id":"sofa-1","type":"sofa","name":"Sofa","x":367.5,"z":792.5,"w":241,"d":98,"h":85,"y":0,"r":90,"c":"#4c444e"},
+    {"id":"tv-2","type":"tv","name":"TV stand","x":598.1,"z":792.5,"w":180,"d":42,"h":50,"y":0,"r":-90,"c":"#8a6242"},
+    {"id":"desk-3","type":"desk","name":"Desk","x":579.6,"z":102.3,"w":120,"d":80,"h":74,"y":0,"r":-90,"c":"#a97c50"},
+    {"id":"chair-4","type":"chair","name":"Desk chair","x":522.6,"z":102.3,"w":50,"d":50,"h":80,"y":0,"r":90,"c":"#2b2b2c"},
+    {"id":"vanity-5","type":"vanity","name":"Make-up table","x":50.1,"z":672.7,"w":80,"d":33,"h":106,"y":0,"r":90,"c":"#fbfaf8"}
+  ],
   C2:[
     {"id":"bed-0","type":"bed","name":"Queen bed","x":135.0,"z":582.2,"w":152,"d":203,"h":60,"y":0,"r":90,"c":"#5d6064"},
     {"id":"sofa-1","type":"sofa","name":"Sofa","x":362.3,"z":621.0,"w":241,"d":98,"h":85,"y":0,"r":90,"c":"#4c444e"},
@@ -144,10 +154,25 @@ A3:{outer:[[267,13],[629,13],[629,868],[11,835],[11,111],[267,111]],
  windows:[{a:[50,827],b:[295,840],n:2,open:1},{a:[387,845],b:[585,855],n:2,transom:95}],
  tile:[433,192,603,436],tile2:[336,332,432,509],rods:[[397,414,431,508],[446,450,601,507]],
  rooms:[["Entry",355,75,330,400],["Flex room",452,142,585,78,-.34],["Kitchen",270,300,60,210,-.32],["Living room",225,600,130,830],["Bedroom",372,585,520,790],["Bathroom",462,262,585,320,-.42],["Balcony",330,930,330,1500]]},
+/* The Parker, plan B4: no dimensions on the plan. Scale 2.38 cm per pixel, from the 659 SF inside, 112 SF deck and the fixtures; about 4% either way. */
+B4:{size:[645,1200],
+ est:4,
+ entry:[273.7,26.9,363.5,41.9],
+ outer:[[11.4,7.7],[233.7,7.7],[233.7,26.9],[376.0,26.9],[376.0,7.7],[634.3,7.7],[634.3,996.6],[11.4,996.6]],
+ balcony:[[12.6,996.6],[592.6,996.6],[592.6,1184.0],[12.6,1184.0]],
+ walls:[[11.4,7.7,233.7,23.2],[376.0,7.7,634.3,23.2],[11.4,23.2,32.1,211.8],[120.2,23.2,139.2,92.8],[120.2,92.8,233.2,108.9],[219.0,23.2,233.5,92.8],[217.8,108.9,233.0,116.0],[233.5,26.9,273.7,41.9],[363.5,26.9,377.2,41.9],[377.2,23.2,390.9,89.8],[620.6,23.2,634.3,970.4],[219.0,201.1,231.5,211.8],[11.4,211.8,285.6,225.5],[11.4,225.5,48.8,477.2],[198.7,225.5,212.4,374.8],[271.3,225.5,285.6,236.2],[272.5,340.9,285.6,355.1],[212.4,355.1,285.6,374.8],[270.1,374.8,285.6,385.0],[270.7,470.0,285.0,477.2],[11.4,477.2,285.6,491.5],[11.4,491.5,32.1,970.4],[194.0,491.5,208.2,617.0],[32.1,617.0,83.3,630.1],[188.0,617.0,215.4,630.1],[300.5,617.0,316.5,630.7],[302.9,630.7,317.0,970.4],[378.4,174.3,390.9,182.3],[377.2,182.3,620.6,196.9],[11.4,970.4,84.5,996.6],[261.2,970.4,339.1,996.6],[520.5,970.4,529.1,996.6],[570.0,970.4,634.3,996.6]],
+ polys:[],
+ lintels:[[273.7,26.9,363.5,41.9],[219.0,116.0,233.0,201.1],[271.3,236.2,285.6,340.9],[270.7,385.0,285.0,470.0],[83.3,617.0,188.0,630.1],[215.4,617.0,300.5,630.1],[377.2,89.8,390.9,174.3]],
+ doors:[[273.7,31.9,363.5,37.6,8],[134.5,194.7,219.0,199.4,2],[276.8,236.2,280.4,288.2,0],[276.8,289.2,280.4,340.9,0],[185.9,464.1,270.6,468.9,2],[83.3,630.1,86.9,682.1,3],[184.4,630.1,188.0,682.1,3],[295.4,630.7,300.4,715.4,3],[390.9,168.5,475.3,173.3,1]],
+ windows:[{"a":[84.5,985.3],"b":[141.6,985.3],"n":1,"transom":95},{"a":[141.6,985.3],"b":[261.1,985.3],"n":1,"transom":95},{"a":[339.1,985.3],"b":[520.5,985.3],"n":2,"open":1},{"a":[529.1,985.3],"b":[570.0,985.3],"n":1,"transom":95}],
+ tile:[48.8,225.5,277.3,477.2],
+ tile2:[32.1,23.2,226.1,211.8],
+ rods:[[213.0,226.1,251.1,354.6],[32.1,492.7,70.2,616.4],[70.2,492.7,193.5,530.7]],
+ rooms:[["Entry",317.7,64.3,341.5,442.7],["Laundry",184.4,154.7,75.0,66.6,-0.25],["Den",415.3,116.6,620.0,100.0,-0.2],["Kitchen",514.1,447.4,551.0,216.6,-0.2],["Living room",484.3,614.0,422.4,987.7],["Bedroom",263.0,699.7,94.0,918.7,-0.2],["Bathroom",246.3,416.5,70.2,347.5,-0.35],["Balcony",303.4,1085.3,303.4,1823.1]]},
 /* Mera C2: no dimensions on the plan either. Scale 0.812 cm per pixel, from the queen bed, cooktop and 471 SF area; about 2% either way.
    The plan is turned a quarter so that the windows are at the bottom, like the other units. */
 C2:{size:[615,985],
- est:1,
+ est:2,
  entry:[306.1,12.2,397.1,32.5],
  outer:[[12.2,12.2],[602.5,12.2],[602.5,765.7],[12.2,765.7]],
  balcony:[[259.8,765.7],[576.5,765.7],[576.5,970.3],[259.8,970.3]],
@@ -161,7 +186,7 @@ C2:{size:[615,985],
  rods:[[33.3,298.0,72.3,436.0],[220.1,298.0,256.6,403.6],[197.3,32.5,233.0,86.1]],
  rooms:[["Entry",353.2,65.0,397.9,507.5,-0.1],["Storage",432.0,129.1,582.2,89.3,-0.35],["Kitchen",381.6,276.1,568.4,381.6,-0.22],["Living room",462.8,527.8,401.9,767.3],["Bedroom",253.3,466.9,138.0,661.8,-0.2],["Bathroom",190.8,249.3,48.7,134.0,-0.35],["Balcony",414.1,872.9,414.1,1563.1]]},
 /* Mera C5: the plan has no dimensions. Scale 0.902 cm per pixel, from the queen bed, cooktop and 582 SF area; about 2% either way. */
-C5:{size:[675,1135],est:1,
+C5:{size:[675,1135],est:2,
  entry:[442.0,16.2,533.1,36.1],
  outer:[[111.8,16.2],[663.9,16.2],[663.9,939.9],[9.9,939.9],[9.9,442.0],[111.8,442.0]],
  balcony:[[13.5,939.9],[655.8,939.9],[655.8,1124.8],[13.5,1124.8]],
@@ -174,9 +199,10 @@ C5:{size:[675,1135],est:1,
  rods:[[414.0,248.1,478.1,278.7],[610.7,542.1,641.3,656.7]],
  rooms:[["Entry",491.6,63.1,275.1,266.1,-0.12],["Kitchen",338.2,329.2,153.3,139.8,-0.26],["Desk nook",266.1,500.6,54.1,572.8,-0.26],["Living room",207.5,635.9,230.0,915.5],["Bedroom",392.4,595.3,581.8,870.4,-0.2],["Bathroom",469.0,349.1,635.9,410.4,-0.4],["Balcony",184.9,1005.7,266.1,1691.2]]}
 };
-/* Dimension lines: [x1,z1,x2,z2,cm]. Printed on the A2 and A3 plans, estimated for C2 and C5. */
+/* Dimension lines: [x1,z1,x2,z2,cm]. Printed on the A2 and A3 plans, estimated for the others. */
 const DIMS={A2:[[303,72,417,72,114],[392,43,392,209,165],[430,72,612,72,183],[587,43,587,190,147],[421,287,600,287,178],[392,270,392,514,244],[303,539,539,539,236],[392,514,392,807,292],[303,761,600,761,297],[28,720,290,720,262],[102,552,102,793,241],[36,437,189,437,152],[155,223,155,467,244],[207,348,290,348,84],[48,971,579,971,531],[251,831,251,1009,178]],
 A3:[[288,52,421,52,132],[307,27,307,314,287],[433,52,609,52,175],[589,27,589,174,147],[31,213,284,213,254],[110,131,110,401,272],[31,366,219,366,188],[219,366,324,366,104],[433,219,603,219,170],[479,192,479,436,244],[336,476,432,476,97],[307,332,307,509,178],[251,401,251,558,157],[135,558,135,810,251],[31,765,324,765,292],[336,765,602,765,267],[359,522,359,825,305],[52,987,582,987,531],[254,847,254,1025,178]],
+B4:[[32.1,823.5,302.9,823.5,271],[246.3,630.7,246.3,970.4,340],[317.0,918.7,620.6,918.7,304],[527.2,491.0,527.2,970.4,479],[317.0,630.7,317.0,970.4,340],[285.6,566.4,620.6,566.4,335],[341.5,41.9,341.5,970.4,929],[390.9,133.3,620.6,133.3,230],[555.7,23.2,555.7,182.3,159],[469.3,447.4,559.5,447.4,90],[387.9,480.8,469.3,480.8,81],[427.2,258.0,427.2,348.2,90],[285.6,276.1,377.2,276.1,92],[48.8,371.3,198.7,371.3,150],[170.2,225.5,170.2,477.2,252],[48.8,442.7,270.1,442.7,221],[32.1,514.1,194.0,514.1,162],[113.0,491.5,113.0,617.0,126],[32.1,169.0,219.0,169.0,187],[51.2,23.2,51.2,211.8,189],[215.4,623.6,300.5,623.6,85],[273.7,34.5,363.5,34.5,90],[12.6,1109.1,592.6,1109.1,580],[432.0,996.6,432.0,1184.0,187]],
 C2:[[166.5,297.2,166.5,743.0,446],[73.1,449.0,73.1,705.6,257],[32.5,682.1,300.4,682.1,268],[85.3,297.2,85.3,436.9,140],[276.1,297.2,276.1,404.4,107],[293.1,422.2,293.1,508.3,86],[33.3,170.5,184.3,170.5,151],[33.3,239.5,207.1,239.5,174],[129.9,32.5,129.9,285.0,253],[358.9,32.5,358.9,743.0,710],[311.8,637.4,573.3,637.4,261],[556.2,519.7,556.2,743.0,223],[508.3,195.7,508.3,519.7,324],[454.7,195.7,454.7,743.0,547],[299.6,345.1,518.9,345.1,219],[293.9,109.6,407.6,109.6,114],[535.9,32.5,535.9,184.3,152],[419.0,60.9,582.2,60.9,163],[306.1,21.9,397.1,21.9,91],[259.8,868.0,576.5,868.0,317],[397.9,765.7,397.9,970.3,205]],
 C5:[[132.6,234.5,401.4,234.5,269],[195.7,162.4,401.4,162.4,206],[221.0,36.1,221.0,916.4,880],[162.4,36.1,162.4,405.9,370],[132.6,428.4,437.5,428.4,305],[302.2,462.7,302.2,916.4,454],[31.6,879.5,326.5,879.5,295],[77.6,748.7,326.5,748.7,249],[51.4,462.7,51.4,672.9,210],[339.2,685.5,642.2,685.5,303],[451.0,540.3,451.0,916.4,376],[613.4,671.1,613.4,916.4,245],[450.1,428.4,642.2,428.4,192],[509.6,297.7,509.6,528.6,231],[490.7,251.7,642.2,251.7,152],[572.8,206.6,572.8,296.8,90],[509.6,36.1,509.6,188.5,152],[581.8,36.1,581.8,188.5,152],[326.5,548.4,326.5,634.1,86],[13.5,1059.9,655.8,1059.9,642],[329.2,939.9,329.2,1124.8,185]]};
 /* Pieces you can add: type:[label,w,d,h,colour] */
@@ -258,6 +284,42 @@ A3(g,h,S){
  for(const y of[146,176,206,236])box(h,31,y,325,64,y+2,372,CAB);box(h,34,145,134,217,146,136,LED,false);box(h,34,145,136,36,146,368,LED,false);
  fridge(g,221,133,281,197,"z+");box(h,220,192,131,283,238,192,CAB);box(g,283,0,131,285,238,192,CAB);
  tub(g,451,360,603,436);toilet(g,568,317,-90);vanity(g,h,551,193,603,276,-1);laundry(g,362,342,423,403,-1)},
+B4(g,h,S){
+ S.push([377.2,196.9,620.6,257.0],[559.5,196.9,620.6,491.0],[387.9,348.2,469.3,491.0],[48.8,225.5,198.7,305.6],[48.8,328.4,91.6,364.1],[48.8,386.5,102.6,477.2],[40.2,33.3,110.0,113.0]);
+ box(g,460.5,10,196.9,620.6,89,256.1,CAB);
+ box(g,560.3,10,256.1,620.6,89,429.1,CAB);
+ box(g,566.4,0,199.9,620.6,10,429.1,GAP);
+ box(g,460.5,89,196.9,620.6,92,257.3,TOP);
+ box(g,559.1,89,257.3,620.6,92,429.1,TOP);
+ doorsRow(g,460.5,197.5,559.5,256.1,10,89,"z+",2);
+ doorsRow(g,560.3,256.1,620.0,429.1,10,89,"x-",3);
+ box(g,562.9,92,311.8,617.6,93.5,375.3,SS);
+ for(const[x,z]of[[578.3,328.0],[603.3,328.0],[578.3,358.9],[603.3,358.9]]){const c=cyl(g,x,94.5,z,5,5,2,BLK,20);c.castShadow=false;box(g,x-11,96,z-1,x+11,97.5,z+1,BLK);box(g,x-1,96,z-11,x+1,97.5,z+11,BLK)};
+ box(h,460.5,92,196.9,620.6,146,198.0,SPL);
+ box(h,619.5,92,197.5,620.6,146,429.1,SPL);
+ box(h,460.5,146,196.9,620.6,238,226.8,CAB);
+ box(h,591.9,146,226.8,620.6,238,429.1,CAB);
+ doorsRow(h,460.5,197.5,591.9,226.8,146,238,"z+",3);
+ doorsRow(h,591.9,226.8,620.0,429.1,146,238,"x-",4);
+ box(h,462.9,145,199.9,617.6,146,201.8,LED);
+ box(g,559.5,0,429.1,620.6,238,491.0,CAB);
+ box(g,558.6,72,432.0,561.7,128,487.9,BLK);
+ box(g,558.6,134,432.0,561.7,172,487.9,BLK);
+ box(g,555.3,121,435.5,558.1,123,484.3,CHR);
+ box(g,377.2,0,196.9,382.0,238,258.0,CAB);
+ box(g,454.6,0,196.9,460.5,238,258.0,CAB);
+ box(h,382.0,192,196.9,454.6,238,254.7,CAB);
+ fridge(g,384.4,198.7,452.7,254.7,"z+");
+ box(g,408.2,10,349.4,468.4,89,490.0,CAB);
+ box(g,410.5,0,352.2,464.1,10,487.9,GAP);
+ box(g,387.9,89,348.2,469.3,92,491.0,TOP);
+ sink(g,418.4,356.5,464.1,420.3,413.6,386.3,1,0);
+ box(g,465.3,12,427.4,469.1,87,488.4,SS);
+ box(g,469.1,78,430.8,472.2,80,485.5,CHR);
+ tub(g,48.8,225.5,198.7,305.6);
+ toilet(g,83.8,346.3,90);
+ vanity(g,h,48.8,386.5,102.6,477.2,1);
+ for(const y of[2,87]){box(g,40.2,y,33.3,110.0,y+84,113.0,WHT);const d=cyl(g,75.0,y+36,113.0,19,19,3,BLK,32);d.rotation.x=Math.PI/2}},
 C2(g,h,S){
  S.push([518.9,195.7,582.2,519.7],[33.3,189.2,88.5,285.0],[33.3,134.0,108.8,163.2],[33.3,32.5,184.3,108.0],[207.1,95.8,276.1,155.1]);
  box(g,518.9,10,258.2,582.2,89,519.7,CAB);
@@ -344,7 +406,7 @@ const city=new T.Group();scene.add(city);
  for(let i=0;i<60;i++){const x=-14000+rnd()*28000,z=rnd()<.5?4600:1500-rnd()*200+rnd()*150;if(Math.abs(x)<900&&z<4000)continue;const t=new T.Mesh(new T.IcosahedronGeometry(240+rnd()*180,0),mat(["#6c8455","#7f9462","#8b8f5e"][i%3]));t.position.set(x,G+430,z);city.add(t)}
  for(let i=0;i<34;i++){const x=-12000+rnd()*24000,z=i%2?2150+rnd()*350:3500+rnd()*500;box(city,x,G,z,x+440,G+140,z+180,mat(["#f2f2f0","#35383c","#8d2f2a","#9ea4a8"][i%4]),false)}}
 
-/* Street outside the Mera homes, imagined. C2 is on levels 6 to 18, so it sits lower there. */
+/* Street outside the Mera and Parker homes, imagined. C2 is on levels 6 to 18, so it sits lower there. */
 const street=new T.Group();scene.add(street);
 {const G=-900,lm=c=>new T.MeshLambertMaterial({color:col(c)});slab(street,[[-30000,-6000],[30000,-6000],[30000,40000],[-30000,40000]],G-4,lm("#93a07c"),false);slab(street,[[-30000,2300],[30000,2300],[30000,3400],[-30000,3400]],G,lm("#85888a"),false);for(const z of[2000,3500])slab(street,[[-30000,z],[30000,z],[30000,z+200],[-30000,z+200]],G+2,lm("#c9c8c4"),false);
  for(let i=0;i<13;i++){const x=-9600+i*1600,z=4700+rnd()*500,H=560+rnd()*160,W=1050;box(street,x-W/2,G,z,x+W/2,G+H,z+1000,lm(["#d9d2c4","#a9b0ad","#8f6a55","#e5e2da","#74807f"][i%5]),false);const rf=new T.Mesh(new T.ConeGeometry(W*.8,330,4),lm(["#55504d","#6b5d54"][i%2]));rf.rotation.y=Math.PI/4;rf.position.set(x,G+H+165,z+500);street.add(rf);for(const q of[-300,0,300])for(const y of[120,370])box(street,x+q-60,G+y,z-6,x+q+60,G+y+120,z,lm("#5f6b71"),false)}
@@ -388,8 +450,8 @@ const DRAW={
 /* ---------- state ---------- */
 const clone=o=>JSON.parse(JSON.stringify(o)),num=(v,a,b,f)=>{v=+v;return Number.isFinite(v)?Math.min(b,Math.max(a,v)):f};
 const clean=i=>{if(i?.type=="vanity"&&+i.h==75&&+i.w==80&&+i.d==108){const a=+i.r*Math.PI/180||0;i={...i,d:112,h:106,x:+i.x+2*Math.sin(a),z:+i.z+2*Math.cos(a),c:"#fbfaf8"}}const t=KIT[i?.type]?i.type:"box",k=KIT[t];return{id:String(i.id||t+Date.now()).slice(0,40),type:t,name:String(i.name||k[0]).slice(0,40),x:num(i.x,0,700,320),z:num(i.z,0,1150,500),w:num(i.w,5,400,k[1]),d:num(i.d,5,400,k[2]),h:num(i.h,1,250,k[3]),y:num(i.y,0,240,0),r:num(i.r,-360,360,0),c:/^#[0-9a-f]{6}$/i.test(i.c)?i.c:k[4]}};
-const KEY="ambie-tour-",UL=["A2","A3","C2","C5"];
-const lay={},undo={A2:[],A3:[],C2:[],C5:[]};
+const KEY="ambie-tour-",UL=["A2","A3","C2","C5","B4"];
+const lay={},undo={A2:[],A3:[],C2:[],C5:[],B4:[]};
 for(const u of UL){lay[u]=clone(DEFAULTS[u]).map(clean);try{const s=JSON.parse(localStorage.getItem(KEY+u));if(Array.isArray(s))lay[u]=s.slice(0,80).map(clean)}catch(e){}}
 let unit="A3",view="walk",sel=null,dirty=true,U,shell,high,furn,solids=[],meshes={},pick=[],grid;
 const me={x:0,z:0,yaw:0,pitch:-.06,path:[],face:null},orb={th:.35,ph:.62,d:1150,x:320,z:480};
@@ -438,7 +500,7 @@ function clash(i){if(i.type=="rug")return null;const a=bb(i),s=span(i);if(solids
 const inside=(p,x,z)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[e,f]=p[j];if((b>z)!=(f>z)&&x<(e-a)*(z-b)/(f-b)+a)c=!c}return c};
 
 /* ---------- walking: a 10 cm grid, breadth-first ---------- */
-const GW=72,GH=118;
+const GW=72,GH=121;
 function regrid(){grid=new Uint8Array(GW*GH);const all=solids.concat(items().filter(i=>i.type!="rug"&&i.y<150&&i.y+i.h>12).map(bb)),R=13;
  for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=i*10+5,z=j*10+5;let ok=inside(U.outer,x,z)||inside(U.balcony,x,z)&&inside(U.balcony,x,z+16);if(ok)for(const w of all)if(x>w[0]-R&&x<w[2]+R&&z>w[1]-R&&z<w[3]+R){ok=false;break}grid[j*GW+i]=ok?1:0}
  /* keep only floor you can reach from the front door */
@@ -502,7 +564,7 @@ function fold(f){const i=theTab();if(!i||(i.d<=40)==f)return;mark();const n=f?33
 $("bk").onclick=()=>bed("king");$("bq").onclick=()=>bed("queen");$("tf").onclick=()=>fold(true);$("to").onclick=()=>fold(false);
 
 /* ---------- measuring ---------- */
-const M={on:false,rooms:true,furn:true,a:null,hover:null,A2:[],A3:[],C2:[],C5:[]};
+const M={on:false,rooms:true,furn:true,a:null,hover:null,A2:[],A3:[],C2:[],C5:[],B4:[]};
 const seen2=(x,z)=>{const n=Math.ceil(Math.hypot(x-me.x,z-me.z)/5);for(let i=1;i<n;i++){const X=me.x+(x-me.x)*i/n,Z=me.z+(z-me.z)*i/n;if(U.walls.some(w=>X>w[0]+1&&X<w[2]-1&&Z>w[1]+1&&Z<w[3]-1))return false}return true};
 function mpoint(e){ // the spot under the pointer, pulled onto nearby edges
  const h=cast(e,view=="walk"?[shell,high,furn]:[shell,furn]);if(!h)return null;const p=[h.point.x,view=="walk"?Math.max(0,h.point.y):0,h.point.z],R=view=="walk"?5:9;
@@ -511,7 +573,7 @@ function mpoint(e){ // the spot under the pointer, pulled onto nearby edges
  return[sx,p[1]<4?0:p[1],sz]}
 const mdist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
 function straight(a,b){const L=mdist(a,b);return b.map((v,i)=>Math.abs(v-a[i])<Math.max(3,L*.06)?a[i]:v)}
-function hint(){$("mhint").textContent=M.a?`${touch?"Tap":"Click"} the second point.`:`${touch?"Tap":"Click"} two points to measure between them. Furniture shows width x depth x height in cm.${U.est?" Mera sizes are estimates, about 2% either way.":""}`;$("mundo").disabled=$("mclear").disabled=!M.a&&!M[unit].length}
+function hint(){$("mhint").textContent=M.a?`${touch?"Tap":"Click"} the second point.`:`${touch?"Tap":"Click"} two points to measure between them. Furniture shows width x depth x height in cm.${U.est?` Sizes here are estimates, about ${U.est}% either way.`:""}`;$("mundo").disabled=$("mclear").disabled=!M.a&&!M[unit].length}
 function mtap(e){const p=mpoint(e);if(!p){$("mhint").textContent="Nothing to measure there. Pick a floor, wall or piece of furniture.";return}if(M.a){const q=straight(M.a,p);if(mdist(M.a,q)>=1)M[unit].push([M.a,q]);M.a=M.hover=null}else{M.a=p;M.hover=null}hint();redraw()}
 function measure(on){M.on=on;M.a=M.hover=null;$("mbtn").setAttribute("aria-pressed",on);$("mbar").hidden=!on;$("stage").classList.toggle("meas",on);$("tip").hidden=true;$("panel").hidden=view!="arr"||on;if(on){sel=null;stopTour()}else panel();cv.style.cursor=on?"crosshair":"";hint();redraw()}
 function mdraw(){const S=$("ml"),L=$("mt");if(!M.on){if(S.firstChild){S.replaceChildren();L.replaceChildren()}return}
@@ -603,8 +665,8 @@ function show(v){view=v;const a=v=="arr";$("panel").hidden=!a;$("rooms").hidden=
  $("tip").hidden=false;$("tip").textContent=a?(touch?"Drag a piece to move it. Drag the floor to turn the view, pinch to zoom.":"Drag a piece to move it. Drag empty space to turn the view, scroll to zoom."):(touch?"Drag to look around. Tap the floor to walk there.":"Drag to look around. Click the floor to walk there, or use W A S D.");
  if(!a&&!free(me.x,me.z)){const c=near(me.x,me.z);if(c>=0)[me.x,me.z]=pt(c)}panel();if(M.on)measure(true);size();shadows()}
 function hemi(a){sky.intensity=a?.66:.86;side.intensity=a?.3:.16;sun.intensity=a?.4:.8}
-function enter(u,start=true){unit=u;sel=null;for(const q of UL)$("u"+q).setAttribute("aria-pressed",q==u);build();show(view);chips();setLens(lens);note("");if(start)room("Living room",true)}
-$("uA2").onclick=()=>enter("A2");$("uA3").onclick=()=>enter("A3");$("uC2").onclick=()=>enter("C2");$("uC5").onclick=()=>enter("C5");$("vwalk").onclick=()=>show("walk");$("varr").onclick=()=>show("arr");
+function enter(u,start=true){unit=u;sel=null;for(const q of UL)$("u"+q).setAttribute("aria-pressed",q==u);$("usel").value=u;build();show(view);chips();setLens(lens);note("");if(start)room("Living room",true)}
+$("uA2").onclick=()=>enter("A2");$("uA3").onclick=()=>enter("A3");$("uC2").onclick=()=>enter("C2");$("uC5").onclick=()=>enter("C5");$("uB4").onclick=()=>enter("B4");$("usel").onchange=()=>enter($("usel").value);$("vwalk").onclick=()=>show("walk");$("varr").onclick=()=>show("arr");
 const start=d=>{d=d||{};if(UNITS[d.unit])unit=d.unit;else unit="A2";enter(unit);if(d.view=="arr")show("arr");if(Number.isFinite(d.x)){me.x=d.x;me.z=d.z;me.yaw=d.yaw}$("load").remove();connect();requestAnimationFrame(frame)};
 window.__tour={me,orb,go,room,enter,show,lay,clash,get unit(){return unit},M,cam,busy:()=>me.path.length||me.turn,sel:i=>{sel=i;panel();redraw()},redraw,free,U:()=>U};
 const h=window.claude?.hot;try{h?.snapshot?.(()=>({unit,view,x:me.x,z:me.z,yaw:me.yaw}))}catch(e){}
