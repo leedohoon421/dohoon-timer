@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>코드네임 정답판</title>
-<meta name="claude:search" content="A Codenames key card generator in Korean. It deals a random 5 by 5 board with 9 cards for the starting team, 8 for the other, 7 neutral and 1 black assassin, then announces which team goes first on screen and by voice. Spymasters can hide the board, mark found cards, and enter a board code to show the same key on another phone. The page is filled with the starting team's red or blue.">
+<meta name="claude:search" content="A Codenames key card generator in Korean. It deals a random 5 by 5 board with 9 cards for the starting team, 8 for the other, 7 neutral and 1 black assassin, then announces which team goes first on screen. Spymasters can hide the board, mark found cards, and enter a board code to show the same key on another phone. The page is filled with the starting team's red or blue.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
 <style>
@@ -20,7 +20,6 @@ button{cursor:pointer}
 <style>
 h1{font:400 clamp(34px,10vw,50px)/1.05 "Black Han Sans",sans-serif;margin:0}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:14px}
-.top button{background:#0003;color:#fff;flex:none}
 #count{margin:4px 0 0}
 #board{background:var(--card);border-radius:18px;padding:12px;box-shadow:0 8px 0 #0004;position:relative}
 #grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
@@ -30,7 +29,7 @@ h1{font:400 clamp(34px,10vw,50px)/1.05 "Black Han Sans",sans-serif;margin:0}
 #grid .on{opacity:.25}
 #cover{position:absolute;inset:0;width:100%;border-radius:18px;background:var(--ink);color:#fff;font-size:20px}
 </style>
-<div class="top"><div><h1 id="first" aria-live="polite"></h1><p id="count"></p></div><button id="say">다시 듣기</button></div>
+<div class="top"><div><h1 id="first" aria-live="polite"></h1><p id="count"></p></div></div>
 <div id="board"><div id="grid"></div><button id="cover" hidden>정답이 가려졌어요<br>눌러서 보기</button></div>
 <style>
 .row{display:flex;gap:8px;margin-top:18px}
@@ -67,13 +66,6 @@ function deal(code){
 }
 const rand=n=>Math.floor(Math.random()*n);
 const fresh=()=>(s.mode==='?'?'RB'[rand(2)]:s.mode)+Array.from({length:4},()=>AB[rand(AB.length)]).join('');
-function say(){
-  try{
-    const u=new SpeechSynthesisUtterance(s.code[0]==='R'?'빨간 팀이 먼저 시작합니다!':'파란 팀이 먼저 시작합니다!');
-    u.lang='ko-KR';const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith('ko'));if(v)u.voice=v;
-    speechSynthesis.cancel();speechSynthesis.speak(u);
-  }catch(e){}
-}
 function draw(){
   const a=deal(s.code),R=s.code[0]==='R',left=t=>a.filter((x,i)=>x===t&&!s.found.includes(i)).length;
   document.body.className=R?'':'blue';
@@ -86,9 +78,8 @@ function draw(){
   for(const b of $('mode').children)b.setAttribute('aria-pressed',b.dataset.m===s.mode);
   try{localStorage.setItem('codenames-key',JSON.stringify(s))}catch(e){}
 }
-function open(code){s.prev={code:s.code,found:s.found};s.code=code;s.found=[];$('code').value=code;$('msg').textContent=HELP;draw();say()}
+function open(code){s.prev={code:s.code,found:s.found};s.code=code;s.found=[];$('code').value=code;$('msg').textContent=HELP;draw()}
 $('new').onclick=()=>open(fresh());
-$('say').onclick=say;
 $('hide').onclick=$('cover').onclick=()=>{s.hidden=!s.hidden;draw()};
 $('undo').onclick=()=>{if(!s.prev)return;const now={code:s.code,found:s.found};Object.assign(s,s.prev);s.prev=now;$('code').value=s.code;draw()};
 $('mode').onclick=e=>{const m=e.target.dataset.m;if(m){s.mode=m;draw()}};
