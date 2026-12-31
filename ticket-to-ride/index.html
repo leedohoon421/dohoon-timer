@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>티켓 투 라이드 점수판</title>
+<meta name="claude:search" content="A Korean score calculator for the train board game Ticket to Ride with stations and the European Express bonus. Pick a player colour, tap plus and minus for each route length, enter completed and failed tickets, and set stations left. Totals, trains used and the ranking update live. Dark petrol header with coloured player tickets, made for a phone at the table.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c2226);--ink:light-dark(#14262a,#eef6f5);--soft:light-dark(#e6eeec,#1b3a40);--mute:light-dark(#4b6165,#a9c0c1);--bad:light-dark(#b3202a,#ff9a96)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "IBM Plex Sans KR",sans-serif;overflow-x:clip}
+h1,h2,.num{font-family:"Do Hyeon",sans-serif;font-weight:400;line-height:1.05;margin:0}
+h2{font-size:25px}
+button,input{font:700 16px/1.2 "IBM Plex Sans KR",sans-serif;min-height:46px;border:0;border-radius:10px;padding:0 14px;color:var(--ink);background:var(--soft)}
+button{cursor:pointer;touch-action:manipulation}button:disabled{opacity:.4}
+:focus-visible{outline:3px solid #e2a41c;outline-offset:2px}
+.in{max-width:980px;margin:auto;padding-inline:16px}
+.red{--p:#c4262e;--t:#fff}.yellow{--p:#f5c52c;--t:#2a2003}.green{--p:#1f7d43;--t:#fff}.blue{--p:#1f5fbd;--t:#fff}.black{--p:#26262a;--t:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#12424a;color:#fff;padding-block:18px 14px;position:sticky;top:0;z-index:2}
+header .bar{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:clamp(25px,7vw,38px);flex:1}
+header .bar button{background:#ffffff24;color:#fff;padding:0 12px}
+#tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+#tabs button{background:var(--p);color:var(--t);padding:6px 2px;display:grid;justify-items:center;border:3px solid transparent;font-size:14px}
+#tabs button[aria-pressed=true]{border-color:#fff}
+#tabs .off{background:none;color:#fff;border:2px dashed #ffffff80}
+#tabs .num{font-size:27px}
+</style>
+<header><div class="in"><div class="bar"><h1>티켓 투 라이드 점수판</h1><button id="undo">되돌리기</button><button id="reset">새 게임</button></div><div id="tabs"></div></div></header>
+<style>
+main{display:grid;gap:30px;padding-block:22px 40px}
+@media(min-width:860px){main{grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:44px}}
+.head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}
+section+section{margin-top:28px}
+.rt{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--soft)}
+.cars{display:flex;gap:3px;margin-top:4px}.cars i{height:13px;width:22px;flex:0 1 22px;border-radius:3px;background:var(--p);box-shadow:inset 0 0 0 1px #8888}
+.rt small{font-size:14px;color:var(--mute)}
+.step{display:flex;align-items:center}.step button{width:48px;padding:0;font-size:24px}.step b{width:42px;text-align:center;font-size:27px}
+#trains{margin:8px 0 0;color:var(--mute)}#trains.bad{color:var(--bad);font-weight:700}
+form{display:flex;gap:8px}#tk{flex:1;width:100%}
+.ok{background:#1f7d43;color:#fff}.no{background:#b3202a;color:#fff}
+#chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#chips button{min-width:58px}
+#chips p{margin:0;color:var(--mute)}
+.seg{display:flex;gap:6px}.seg button{flex:1;padding:0}
+[aria-pressed=true].pick{background:var(--p);color:var(--t);box-shadow:inset 0 0 0 1px #8888}
+#exp{width:100%;margin-top:28px;min-height:54px}
+#drop{margin-top:20px;background:none;color:var(--mute);text-decoration:underline;padding:0}
+#rank{list-style:none;margin:0;padding:0}#rank li{margin-bottom:16px}
+#rank div{display:flex;align-items:baseline;gap:10px}#rank .num{font-size:32px;margin-left:auto}
+#rank i{display:block;height:14px;border-radius:4px;background:var(--p);box-shadow:inset 0 0 0 1px #8888;transition:width .2s}
+#rank small{display:block;font-size:14px;color:var(--mute);margin-top:3px}
+</style>
+<main class="in">
+<div id="ed">
+<section><div class="head"><h2 id="who"></h2></div><div id="routes"></div><p id="trains" role="status"></p></section>
+<section><div class="head"><h2>목적지 티켓</h2><b id="tsum"></b></div>
+<form id="f"><input id="tk" type="text" inputmode="numeric" maxlength="2" placeholder="티켓 점수" aria-label="티켓 점수" autocomplete="off"><button class="ok">성공</button><button class="no" type="button" id="fail">실패</button></form><div id="chips"></div></section>
+<section><div class="head"><h2>남은 역</h2><span>하나에 4점</span></div><div class="seg" id="st"></div></section>
+<button id="exp" class="pick">유로피언 익스프레스 +10</button>
+<button id="drop"></button>
+</div>
+<div><div class="head"><h2>순위</h2></div><ol id="rank"></ol></div>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i);
+const PTS={1:1,2:2,3:4,4:7,5:10,6:15,8:21},LEN=Object.keys(PTS).map(Number);
+const C={red:'빨강',yellow:'노랑',green:'초록',blue:'파랑',black:'검정'},IDS=Object.keys(C);
+const player=on=>({on,r:{},t:[],s:3,e:false});
+const blank=()=>({cur:'red',p:Object.fromEntries(IDS.map(c=>[c,player(c!=='black')]))});
+let s=blank(),past=[];
+function score(p){
+  const route=LEN.reduce((a,l)=>a+(p.r[l]||0)*PTS[l],0),ticket=p.t.reduce((a,b)=>a+b,0),station=p.s*4,exp=p.e?10:0;
+  return{route,ticket,station,exp,total:route+ticket+station+exp,trains:LEN.reduce((a,l)=>a+(p.r[l]||0)*l,0)};
+}
+const sign=n=>n<0?'−'+-n:'+'+n;
+function edit(fn){past.push(JSON.stringify(s));if(past.length>100)past.shift();fn(s.p[s.cur]);draw()}
+$('routes').innerHTML=LEN.map(l=>`<div class="rt"><div>${l}칸 <small>${PTS[l]}점</small><div class="cars">${'<i></i>'.repeat(l)}</div></div><div class="step"><button data-l="${l}" data-d="-1" aria-label="${l}칸 노선 빼기">−</button><b class="num" id="n${l}">0</b><button data-l="${l}" data-d="1" aria-label="${l}칸 노선 더하기">+</button></div></div>`).join('');
+$('st').innerHTML=[0,1,2,3].map(n=>`<button class="pick" data-n="${n}">${n}개</button>`).join('');
+function draw(){
+  const p=s.p[s.cur],v=score(p);
+  $('tabs').innerHTML=IDS.map(c=>{const q=s.p[c];return q.on?`<button class="${c}" data-c="${c}" aria-pressed="${c===s.cur}">${C[c]}<span class="num">${score(q).total}</span></button>`:`<button class="off" data-c="${c}" aria-label="${C[c]} 추가">${C[c]}<span>추가</span></button>`}).join('');
+  $('ed').className=s.cur;$('who').textContent=C[s.cur]+' 기차 노선';
+  for(const l of LEN){$('n'+l).textContent=p.r[l]||0;$('routes').querySelector(`[data-l="${l}"]`).disabled=!p.r[l]}
+  $('trains').className=v.trains>45?'bad':'';
+  $('trains').textContent=v.trains>45?`기차 ${v.trains}개는 45개를 넘어요. 개수를 확인해 주세요.`:`기차 45개 중 ${v.trains}개 사용, 노선 점수 ${v.route}점`;
+  $('tsum').textContent=v.ticket+'점';
+  $('chips').innerHTML=p.t.map((n,i)=>`<button class="${n>0?'ok':'no'}" data-i="${i}" aria-label="티켓 ${n}점 지우기">${sign(n)} ×</button>`).join('')||'<p>점수를 쓰고 성공이나 실패를 누르세요.</p>';
+  for(const b of $('st').children)b.setAttribute('aria-pressed',+b.dataset.n===p.s);
+  $('exp').setAttribute('aria-pressed',p.e);
+  const on=IDS.filter(c=>s.p[c].on);
+  $('drop').textContent=C[s.cur]+' 빼기';$('drop').hidden=on.length<3;
+  const all=on.map(c=>({c,...score(s.p[c])})).sort((a,b)=>b.total-a.total),max=Math.max(1,all[0].total);
+  $('rank').innerHTML=all.map(x=>{const n=all.filter(y=>y.total>x.total).length+1,tie=all.filter(y=>y.total===x.total).length>1;return`<li class="${x.c}"><div><b>${tie?'공동 ':''}${n}등</b><span>${C[x.c]}</span><span class="num">${x.total}</span></div><i style="width:${Math.max(2,x.total/max*100)}%"></i><small>노선 ${x.route}, 티켓 ${x.ticket}, 역 ${x.station}${x.exp?', 익스프레스 10':''}</small></li>`}).join('');
+  $('undo').disabled=!past.length;
+  try{localStorage.setItem('ttr-score',JSON.stringify(s))}catch(e){}
+}
+function ticket(m){const n=parseInt($('tk').value,10);if(n>0)edit(p=>p.t.push(n*m));$('tk').value='';$('tk').focus()}
+$('tabs').onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c)return;if(!s.p[c].on)edit(()=>{s.p[c].on=true;s.cur=c});else{s.cur=c;$('tk').value='';draw()}};
+$('routes').onclick=e=>{const d=e.target.dataset;if(d.l)edit(p=>p.r[d.l]=Math.max(0,(p.r[d.l]||0)+ +d.d))};
+$('st').onclick=e=>{const n=e.target.dataset.n;if(n)edit(p=>p.s=+n)};
+$('exp').onclick=()=>edit(p=>p.e=!p.e);
+$('f').onsubmit=e=>{e.preventDefault();ticket(1)};
+$('fail').onclick=()=>ticket(-1);
+$('chips').onclick=e=>{const i=e.target.dataset.i;if(i)edit(p=>p.t.splice(+i,1))};
+$('drop').onclick=()=>edit(()=>{s.p[s.cur]=player(false);s.cur=IDS.find(c=>s.p[c].on)});
+$('reset').onclick=()=>edit(()=>{const on=IDS.filter(c=>s.p[c].on);s=blank();for(const c of IDS)s.p[c].on=on.includes(c);s.cur=on[0]});
+$('undo').onclick=()=>{if(past.length){s=JSON.parse(past.pop());draw()}};
+const good=d=>d&&d.p&&IDS.includes(d.cur)&&IDS.every(c=>d.p[c]&&Array.isArray(d.p[c].t)&&d.p[c].r);
+function start(d){
+  let x=d?.s;if(!good(x))try{x=JSON.parse(localStorage.getItem('ttr-score'))}catch(e){}
+  if(good(x))s=x;if(Array.isArray(d?.past))past=d.past;if(d?.tk)$('tk').value=d.tk;
+  draw();
+}
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({s,past,tk:$('tk').value}));
+if(hot?.ready)hot.ready(start);else start(hot?.data);
+}
+</script>
+</body></html>
