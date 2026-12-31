@@ -1,35 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
-<title>도구함</title>
+<title>도훈 툴</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@500&display=swap">
-<style>
-*{box-sizing:border-box;min-width:0}
-body{margin:0;min-height:100vh;display:flex;flex-direction:column;background:#17171a;color:#fff;color-scheme:dark;font:500 17px/1.5 "IBM Plex Sans KR",sans-serif}
-h1,h2{font-family:"Do Hyeon",sans-serif;font-weight:400;line-height:1.05;margin:0}
-h1{font-size:34px;padding:22px max(6vw,16px)}
-nav{flex:1;display:grid;grid-auto-rows:1fr}
-a{display:grid;grid-template-columns:minmax(0,1fr) minmax(110px,30vw);align-items:center;gap:16px;padding:22px max(6vw,16px);min-height:190px;color:var(--t,#fff);background:var(--c);text-decoration:none;overflow:hidden}
-a:hover svg{transform:scale(1.05)}
-a:focus-visible{outline:4px solid #fff;outline-offset:-8px}
-h2{font-size:clamp(30px,8vw,48px)}p{margin:8px 0 0}
-svg{width:100%;max-height:170px;transition:transform .2s}
-@media(min-width:900px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}a{grid-template-columns:minmax(0,1fr);align-content:center;gap:36px;padding:40px 32px}svg{order:-1;max-height:230px}h2{font-size:38px}}
-@media (prefers-reduced-motion:reduce){svg{transition:none}a:hover svg{transform:none}}
-</style></head><body>
-<h1>도구함</h1>
-<nav>
-<a href="../" style="--c:#8977ad;--t:#0c0c0c"><div><h2>수업 타이머</h2><p>교실 스마트보드용 타이머</p></div>
-<svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="54" fill="#0c0c0c"/><circle cx="60" cy="60" r="45" fill="#fff"/><path d="M60 60V21A39 39 0 0 1 93.8 79.5Z" fill="#8977ad"/><path d="M60 24v36l29 17" fill="none" stroke="#0c0c0c" stroke-width="5" stroke-linecap="round"/><circle cx="60" cy="60" r="5"/></svg></a>
-<a href="../codenames/" style="--c:#c9252d"><div><h2>코드네임</h2><p>5×5 정답판 뽑기</p></div>
-<svg viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="12" fill="#f6ead2"/><g id="g"></g></svg></a>
-<a href="../ticket-to-ride/" style="--c:#12424a"><div><h2>티켓 투 라이드</h2><p>점수 계산기와 순위</p></div>
-<svg viewBox="0 0 120 120" aria-hidden="true"><path d="M0 97h120" stroke="#fff" stroke-width="4"/><path d="M8 103h104" stroke="#fff" stroke-width="5" stroke-dasharray="5 8"/><path d="M12 32h38v50H12z" fill="#c4262e"/><path d="M7 25h48v8H7z" fill="#f5c52c"/><path d="M20 41h22v17H20z" fill="#12424a"/><path d="M50 50h50q8 0 8 9v23H50z" fill="#c4262e"/><path d="M50 66h58v5H50z" fill="#f5c52c"/><path d="M84 28h16l-3 22H87z" fill="#26262a"/><path d="M81 23h22v7H81z" fill="#f5c52c"/><path d="M108 82l10 13h-18z" fill="#f5c52c"/><g fill="#26262a" stroke="#f5c52c" stroke-width="4"><circle cx="30" cy="82" r="13"/><circle cx="63" cy="85" r="10"/><circle cx="90" cy="85" r="10"/></g></svg></a>
-</nav>
-<script>
-{
-const k={r:'#c9252d',b:'#1d57c2',n:'#dcc59a',k:'#17171a'};
-document.getElementById('g').innerHTML=[...'rnbrbbrrnrnbkrnrnbbnbrnrb'].map((c,i)=>`<rect x="${11+i%5*20}" y="${11+Math.floor(i/5)*20}" width="18" height="18" rx="3" fill="${k[c]}"/>`).join('');
-}
-</script>
-</body></html>
+<script>location.replace('https://leedohoon421.github.io/dohoon-tools/'+location.search+location.hash)</script>
+<noscript><meta http-equiv="refresh" content="0;url=https://leedohoon421.github.io/dohoon-tools/"></noscript>
+</head><body><a href="https://leedohoon421.github.io/dohoon-tools/">도훈 툴</a></body></html>
